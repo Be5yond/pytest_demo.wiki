@@ -115,7 +115,7 @@ def _add_common_params(self, args):
 ```
 [{'Animal': 'dog'},{'Animal': 'cat'},{'Animal': 'horse'}]
 ```
-使用DefaultData将默认参数加到接口上，testdata只需要维护animal字段的数据即可。   
+使用DefaultData将默认参数加到接口上，testdata只需要维护animal字段的数据即可。  _参数中的'{% %}'字符串解释见[数据渲染与校验](https://github.com/Be5yond/pytest_demo/wiki/%E6%95%B0%E6%8D%AE%E6%B8%B2%E6%9F%93%E4%B8%8E%E6%A0%A1%E9%AA%8C)_。 
 ```
 @DefaultData(data={
     "StartTime": "{% timestr(minutes=-65) %}",
@@ -130,7 +130,7 @@ def query_stats(self, data):
 > /lib/Req.py  
 >> 实现http session的建立
 >> 上下文数据的缓存cache
->> 结果校验函数的实现。   详细见**数据的渲染与校验** 
+>> 结果校验函数的实现。   详细见**[数据渲染与校验](https://github.com/Be5yond/pytest_demo/wiki/%E6%95%B0%E6%8D%AE%E6%B8%B2%E6%9F%93%E4%B8%8E%E6%A0%A1%E9%AA%8C)** 
  
 > /lib/db.py（*）   
 > > 实现对数据库的连接
