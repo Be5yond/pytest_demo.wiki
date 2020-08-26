@@ -68,27 +68,62 @@ def create_valid_order(user, auditor):
 > /lib/seal.py    
 > /lib/hippo.py
 >> 创建Seal和Hippo两个类，方法实现和系统http接口的调用，有些测试需要操作数据库也可以放到这个文件里。
->> 系统内通用数据的处理，比如：Seal系统中每个请求要有时间戳字段，或者要把请求的数据进行加密
+>> 系统内通用数据的处理，Session级别和特定接口级别
+
+比如：Seal系统中每个请求要有时间戳字段，或者要把请求的数据进行加密
 ```
-    def _get(self, path, para):
-        """
-        send get request
-        Params:
-        | para | query args dict |
-        Return: response object
-        """
-        para = self._add_common_params(para)   # 每个get请求都默认添加了timestamp和trace_id字段
+def _get(self, path, para):
+    """
+    send get request
+    Params:
+    | para | query args dict |
+    Return: response object
+    """
+    para = self._add_common_params(para)   # 每个get请求都默认添加了timestamp和trace_id字段
 
-        self.response = self.send('GET', self._host+path, para=para)
-        return self.response
+    self.response = self.send('GET', self._host+path, para=para)
+    return self.response
 
-    def _add_common_params(self, args):
-        trace_id = str(uuid.uuid4())
-        self.cache['trace_id'] = trace_id
-        args.update({'traceId': trace_id,
-                     'timestamp': int(time.time()*1000),
-                    })
-        return args
+def _add_common_params(self, args):
+    trace_id = str(uuid.uuid4())
+    self.cache['trace_id'] = trace_id
+    args.update({'traceId': trace_id,
+                 'timestamp': int(time.time()*1000),
+                })
+    return args
+```
+某些接口有自己的必填参数但是和我的业务测试并不强相关，可以放到这里的接口上自动加上去，使testdata更加专注于业务，且减少无意义的testdata的维护。   
+比如Seal系统中query_stats接口有4个参数[StartTime, EndTime, Type, Animal]，测试需要查询过去一个小时内动物的统计信息，需要改变的只有animal的种类。
+比起维护一个
+```
+[{'StartTime': '{% timestr(minutes=-65) %}',
+  'EndTime': '{% timestr() %}',
+  'Type': 'default',
+  'Animal': 'cat'},
+ {'StartTime': '{% timestr(minutes=-65) %}',
+  'EndTime': '{% timestr() %}',
+  'Type': 'default',
+  'Animal': 'dot'},
+ {'StartTime': '{% timestr(minutes=-65) %}',
+  'EndTime': '{% timestr() %}',
+  'Type': 'default',
+  'Animal': 'horse'}.
+ ...
+]   
+```
+这样的数据，只关注业务相关的字段的数据
+```
+[{'Animal': 'dog'},{'Animal': 'cat'},{'Animal': 'horse'}]
+```
+使用DefaultData将默认参数加到接口上，testdata只需要维护animal字段的数据即可。   
+```
+@DefaultData(data={
+    "StartTime": "{% timestr(minutes=-65) %}",
+    "EndTime": "{% timestr() %}",
+    "Type": "default"
+})
+def query_stats(self, data):
+    self._post('/post', data)
 ```
 
 ### 4.会话层    
