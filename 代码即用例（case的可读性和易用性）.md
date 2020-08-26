@@ -38,21 +38,69 @@ def test_audit_pass(self, user, auditor, data, scm):
 封装成和业务相关的关键字，也提高了case的编写效率，即**易用性**。   
 快速的组合user.commit_order -> auditor.reject - > user.get_order_detail即可完成一条工单被驳回的场景的自动化case。
 
+### 2.模块层
+> /cases/module_granularity/conftest.py
+> > 分别对Seal类和Hippo类创建一个实例，user和auditor，对被测系统进行请求。
+> > 将一些接口操作组合成工作流，封装fixture，实现通用的业务步骤，比如创建一个create_valid_order，后续的测试方法中直接引用这个fixture，将testcase中的内容突出要测试的功能。
+```
+@pytest.fixture(scope='class')
+def user(request):
+    """Seal系统实例化一个user
+
+    Returns:
+        Session:  a request Session
+    """
+    env = request.config.getoption("--env")
+    ression = Seal(env=env)
+    return ression
+
+...
+
+@allure.step('创建一个审核通过的工单')     
+@pytest.fixture(scope='class')
+def create_valid_order(user, auditor):
+    user.commit_order()
+    order_id = user.jsan().json.type()
+    auditor.approve({'order_id': order_id})
+    user.cache['order_id'] = order_id
+```
+
+### 3.接口层    
+> /lib/seal.py    
+> /lib/hippo.py
+>> 创建Seal和Hippo两个类，方法实现和系统http接口的调用，有些测试需要操作数据库也可以放到这个文件里。
+>> 系统内通用数据的处理，比如：Seal系统中每个请求要有时间戳字段，或者要把请求的数据进行加密
+```
+    def _get(self, path, para):
+        """
+        send get request
+        Params:
+        | para | query args dict |
+        Return: response object
+        """
+        para = self._add_common_params(para)   # 每个get请求都默认添加了timestamp和trace_id字段
+
+        self.response = self.send('GET', self._host+path, para=para)
+        return self.response
+
+    def _add_common_params(self, args):
+        trace_id = str(uuid.uuid4())
+        self.cache['trace_id'] = trace_id
+        args.update({'traceId': trace_id,
+                     'timestamp': int(time.time()*1000),
+                    })
+        return args
+```
+
 ### 4.会话层    
 > /lib/Req.py  
-> > 实现http的请求，结果校验函数的实现。    
+>> 实现http session的建立
+>> 上下文数据的缓存cache
+>> 结果校验函数的实现。   详细见**数据的渲染与校验** 
  
 > /lib/db.py（*仓库中没有此文件）   
 > > 实现对数据库的连接
 
-  
-### 3.接口层    
-> /lib/seal.py    
-> /lib/hippo.py
-> > 创建Seal和Hippo两个类，方法实现和系统相关的交互
 
-### 2.模块层
-> /cases/module_granularity/conftest.py
-> > 分别对Seal类和Hippo类创建一个实例，user和auditor，对被测系统进行请求。
-> > 将一些接口操作组合成工作流，封装fixture，实现通用的业务步骤。
+
 
