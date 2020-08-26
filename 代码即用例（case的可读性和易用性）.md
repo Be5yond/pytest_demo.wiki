@@ -23,14 +23,14 @@
 示例中的代码如下，只看测试方法中的内容
 ```
 def test_audit_pass(self, user, auditor, data, scm):
-        with allure.step('1.提交工单'):
-            user.commit_order(data[0])
-            user.cache['order_id'] = user.jsan().json.type()
-        with allure.step('2.审核通过'):
-            auditor.approve(data[1])
-        with allure.step('3.验证工单状态为已通过'):
-            user.get_order_detail(data[2])
-            user.validate_resp(scm)
+    with allure.step('1.提交工单'):
+        user.commit_order(data[0])
+        user.cache['order_id'] = user.jsan().json.type()
+    with allure.step('2.审核通过'):
+        auditor.approve(data[1])
+    with allure.step('3.验证工单状态为已通过'):
+        user.get_order_detail(data[2])
+        user.validate_resp(scm)
 ```
 通过代码看出，这条用例的测试场景是3步，user提交一个工单，auditor对工单审核通过，然后user查询并校验工单状态验证审核结果。   
 通过模块化的封装实现代码即是用例，提高了case的**可读性**。   
