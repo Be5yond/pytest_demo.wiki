@@ -24,7 +24,6 @@
 ```
 def test_audit_pass(self, user, auditor, data, scm):
         with allure.step('1.提交工单'):
-            user.create_order()
             user.commit_order(data[0])
             user.cache['order_id'] = user.jsan().json.type()
         with allure.step('2.审核通过'):
@@ -33,7 +32,7 @@ def test_audit_pass(self, user, auditor, data, scm):
             user.get_order_detail(data[2])
             user.validate_resp(scm)
 ```
-通过代码看出，这条用例的测试场景是3步，user创建并提交一个工单，auditor对工单审核通过，然后user查询并校验工单状态验证审核结果。   
+通过代码看出，这条用例的测试场景是3步，user提交一个工单，auditor对工单审核通过，然后user查询并校验工单状态验证审核结果。   
 通过模块化的封装实现代码即是用例，提高了case的**可读性**。   
 封装成和业务相关的关键字，也提高了case的编写效率，即**易用性**。   
 快速的组合user.commit_order -> auditor.reject - > user.get_order_detail即可完成一条工单被驳回的场景的自动化case。
@@ -98,7 +97,7 @@ def create_valid_order(user, auditor):
 >> 上下文数据的缓存cache
 >> 结果校验函数的实现。   详细见**数据的渲染与校验** 
  
-> /lib/db.py（*仓库中没有此文件）   
+> /lib/db.py（*）   
 > > 实现对数据库的连接
 
 
