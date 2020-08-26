@@ -111,19 +111,19 @@ def _add_common_params(self, args):
  ...
 ]   
 ```
-这样的数据，只关注业务相关的字段的数据
-```
-[{'Animal': 'dog'},{'Animal': 'cat'},{'Animal': 'horse'}]
-```
+这样的数据，更希望testdata只关注业务相关的字段的数据     
 使用DefaultData将默认参数加到接口上，testdata只需要维护animal字段的数据即可。  _参数中的'{% %}'字符串解释见[数据渲染与校验](https://github.com/Be5yond/pytest_demo/wiki/%E6%95%B0%E6%8D%AE%E6%B8%B2%E6%9F%93%E4%B8%8E%E6%A0%A1%E9%AA%8C)_。 
 ```
-@DefaultData(data={
-    "StartTime": "{% timestr(minutes=-65) %}",
+@DefaultData(data={                            # 调用query_stats函数时data中会默认添加StartTime，EndTime，Type字段。
+    "StartTime": "{% timestr(minutes=-65) %}", # DefaultData装饰器代码实现在/lib/Req.py中
     "EndTime": "{% timestr() %}",
     "Type": "default"
 })
 def query_stats(self, data):
     self._post('/post', data)
+```
+```
+querydata = [{'Animal': 'dog'},{'Animal': 'cat'},{'Animal': 'horse'}]
 ```
 
 ### 4.会话层    
