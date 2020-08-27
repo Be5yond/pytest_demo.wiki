@@ -1,7 +1,7 @@
 # 分层模块化组织自动化测试的实践demo
 
 比如我们需要测试一个系统，🐬海豹系统（seal），对接一个审核平台🦛河马系统（hippo），两个系统分别有自己的前端界面和数据库，系统之间使用MQ进行通信。   
-[drawio图]    
+![drawio](https://github.com/Be5yond/pytest_demo/blob/master/datas/screenshot_drawio.png?raw=true)    
 我们需要对海豹的服务进行api自动化测试，按照分层设计自动化的代码，结构如下。  
 
 >/lib/   
