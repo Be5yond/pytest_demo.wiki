@@ -123,6 +123,7 @@ def query_stats(self, data):
     self._post('/post', data)
 ```
 ```
+# testdata
 querydata = [{'Animal': 'dog'},{'Animal': 'cat'},{'Animal': 'horse'}]
 ```
 
@@ -130,7 +131,7 @@ querydata = [{'Animal': 'dog'},{'Animal': 'cat'},{'Animal': 'horse'}]
 > /lib/Req.py  
 >> 实现http session的建立
 >> 上下文数据的缓存cache
->> 结果校验函数的实现。   详细见**[数据渲染与校验](https://github.com/Be5yond/pytest_demo/wiki/%E6%95%B0%E6%8D%AE%E6%B8%B2%E6%9F%93%E4%B8%8E%E6%A0%A1%E9%AA%8C)** 
+>> 结果校验函数的实现。   详细见[数据渲染与校验](https://github.com/Be5yond/pytest_demo/wiki/%E6%95%B0%E6%8D%AE%E6%B8%B2%E6%9F%93%E4%B8%8E%E6%A0%A1%E9%AA%8C)
  
 > /lib/db.py（本例中没有这个文件😁）   
 > > 实现对数据库的连接
