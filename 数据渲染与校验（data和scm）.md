@@ -65,12 +65,12 @@ def timestr(**kwargs):
 # 数据校验
 一条完整的case必要包含输入数据和预期结果，实现数据与测试代码分离，预期结果的校验也不能再代码中编写assert语句。   
 将预期结果的校验方法和测试输入数据成对放到一起管理，可以有两种方式来表达数据校验的规则   
-1.对json结果，采用jasonschema的方式进行校验，本项目采用[schema](https://github.com/keleshev/schema)，校验规则查看该项目文档
+1.对json结果，采用jasonschema的方式进行校验，本项目采用[schema](https://github.com/keleshev/schema)，复杂的校验规则查看该项目文档   
 2.对于其他返回的结果，如xml格式，先转成json在用schema进行校验 😄
 
 ### 为什么选用schema而不是jsonschema？
-答案是**一致性**和**易用性**    
-举个例子，如果我需要对如下数据进行校验
+答案是😀**一致性**和😀**易用性**    
+#### 举个例子，如果我需要对如下数据进行校验
 ```
 data = { 'type': 2 }
 
@@ -87,42 +87,26 @@ schema = {
 validate(instance=data, schema=schema)
 ```
 同样是校验数据类型是不是int，jsonschema的模板破坏了原有的数据结构，而schema的模板可以和校验数据保持一致。   
-另外，对于更加复杂的校验逻辑，使用jsonschema模板规则描述会更加复杂的多，而利用schema的灵活性，使用python 函数来校验，减少了学习的成本。   
-一个复杂的校验   
-
-### 数据存储
-schema的校验模板不是json数据（包含了python数据类型，函数等），存储的时候也是需要做一些规则转换，转换规则同数据的渲染一致。   
-校验函数也支持自定义函数，减少模板的编写难度。也为校验增加了**灵活性**。
+另外，对于更加复杂的校验逻辑，使用jsonschema模板规则描述会更加复杂的多，而利用schema的灵活性，使用python 函数来校验，减少了jasonschema语法的学习的成本。校验函数也支持自定义函数，减少模板的编写难度。也为校验增加了😀**灵活性**。   
+#### 一个复杂的校验   
 如：需要对前面渲染出来的结果进行校验   
 ```
-result = {'key': {
-             'company': '凌颖信息传媒有限公司', 
-             'phone': '13481047148', 
-             'timestr': '2020-08-26T17:41+0800'
-            },
-           'foo': [
-               456, 
-               {'newkey': 456}
-           ]
-         }
-```
-schema模板数据存储为，
-```
-{'key': {
-    'company': '{% str %}',          # 函数
-    'phone': '{% is_valid_phone %}'  # 自定义函数写在 /comm/tools.py中
+{ 'key': {
+    'company': ' 凌颖信息传媒有限公司', 
+    'phone': '13481047148', 
+    'timestr': '2020-08-26T17:41+0800'
    },
-   'foo': [
-       '{{ val }}',                  # 变量
-       {'newkey': '{{ val }}'}       # 变量
-   ]
+  'foo': [
+      456, 
+      {'newkey': 456}
+  ]
 }
 ```
-渲染后的schema为
+对应的的schema为
 ```
-{'key': {
+{ 'key': {
     'company': str,          # key.company 返回是一个字符串
-    'phone': is_valid_phone  # 调用is_valid_phone对key.phone字段进行校验
+    'phone': is_valid_phone  # 调用is_valid_phone对key.phone字段进行校验，自定义函数同样写在 /comm/tools.py中
    },                        # 模板中没有的字段，对timestr不进行校验
    'foo': [
        456,                  # 校验foo[0] == 456
@@ -130,3 +114,20 @@ schema模板数据存储为，
    ]
 }
 ```
+### 数据存储
+因为schema的校验模板不是json数据（包含了python数据类型，函数等），存储的时候也是需要做一些规则转换，转换规则同数据的渲染一致。   
+
+
+schema模板数据存储为
+```
+{'key': {
+    'company': '{% str %}',          # 函数
+    'phone': '{% is_valid_phone %}'  # 自定义函数
+   },
+   'foo': [
+       '{{ val }}',                  # 变量
+       {'newkey': '{{ val }}'}       # 变量
+   ]
+}
+```
+
