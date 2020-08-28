@@ -45,3 +45,14 @@
 > >      2系统A提交审核信息接口+审核系统审核通过，串成一个工作流组成关键字**生成一个审核通过的数据**。
 ### 4. 用例场景层
 > 将模块层和接口层的关键字，组合成业务流程，完成用例场景的构建和测试。
+
+## 这样做有什么好处
+
+![模块细节图片](https://github.com/Be5yond/pytest_demo/blob/master/datas/screenshot_module.png?raw=true)
+通过逻辑上的分层，使得testcase是由module和api的调用组成，增加了代码的复用，系统发生变化时，对测试代码的影响也被降低，如图API_1的接口参数发生变化或者API_3的实现方式发生修改，只需要修改对应的数据即可，testcase层不需要修改。
+
+而且，通过分层之后，可以将api公共参数放到不同的层级来实现，就像TCP/IP网络的封装数据一样，实现不同级别的默认数据的添加。减少testdata的维护，使得测试数据中只有控制业务相关的字段。   
+![测试数据减少](https://github.com/Be5yond/pytest_demo/blob/master/datas/screenshot_data.png?raw=true)
+
+## example
+[分层模块化组织自动化测试的实践demo](https://github.com/Be5yond/pytest_demo/wiki/%E4%BB%A3%E7%A0%81%E5%8D%B3%E7%94%A8%E4%BE%8B%EF%BC%88case%E7%9A%84%E5%8F%AF%E8%AF%BB%E6%80%A7%E5%92%8C%E6%98%93%E7%94%A8%E6%80%A7%EF%BC%89)
