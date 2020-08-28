@@ -29,7 +29,7 @@
 合理的封装函数设计，将使得自动化脚本简洁化、一致性，可维护性高。进行逻辑上的分层，减少重复代码，系统变化对自动化测试程序的影响控制在特定模块，可以快速修改维护。   
 ### 模块的组织
 ![模块分层图片](https://github.com/Be5yond/pytest_demo/blob/master/datas/screenshot_layer.png?raw=true)
-### 每一层的共能如下
+### 每一层的功能如下
 ### 1. 会话层
 > 管理与系统连接，包括http, kafka, Database, Redis...   
 > 功能：如打印log，多环境配置信息，通用功能的实现如（参数的动态渲染能力）。
